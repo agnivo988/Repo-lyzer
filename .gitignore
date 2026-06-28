@@ -20,3 +20,5 @@ go.work
 
 # Local session memory files (Copilot/assistant notes)
 /memories/
+config.bat
+node_modules
