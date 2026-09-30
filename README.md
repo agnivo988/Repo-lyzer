@@ -1,196 +1,338 @@
-<h1 align="center">Repo-lyzer</h1>
+# Repo-lyzer
+
 <p align="center">
   <img src="https://res.cloudinary.com/dhyii4oiw/image/upload/v1767324445/Screenshot_2026-01-02_085503_ros5gz.png" alt="Repo-lyzer Logo" width="300">
 </p>
 
-<p align="center">
-  <a href="https://github.com/agnivo988/Repo-lyzer/releases"><img src="https://img.shields.io/github/v/release/agnivo988/Repo-lyzer?style=flat-square" alt="Release"></a>
-  <a href="https://github.com/agnivo988/Repo-lyzer/blob/main/LICENSE"><img src="https://img.shields.io/github/license/agnivo988/Repo-lyzer?style=flat-square" alt="License"></a>
-  <a href="https://github.com/agnivo988/Repo-lyzer/issues"><img src="https://img.shields.io/github/issues/agnivo988/Repo-lyzer?style=flat-square" alt="Issues"></a>
-  <a href="https://github.com/agnivo988/Repo-lyzer/actions"><img src="https://img.shields.io/github/actions/workflow/status/agnivo988/Repo-lyzer/ci.yml?style=flat-square" alt="CI"></a>
-</p>
-
-**Repo-lyzer** is a modern, terminal-based CLI tool written in **Golang** that analyzes GitHub repositories and presents insights in a beautifully formatted, interactive dashboard.
+**Repo-lyzer** is a modern, terminal-based CLI tool written in **Golang** that analyzes GitHub repositories and presents useful repository insights through an interactive dashboard.
 
 ---
 
-## Table of Contents
-- [Features](#features)
-- [Quick Start](#quick-start)
-  - [Installation](#installation)
-  - [Basic Usage](#basic-usage)
-  - [Docker Usage](#docker-usage)
-- [Architecture Overview](#architecture-overview)
-- [Documentation](#documentation)
-- [Contributing](#contributing)
-- [License](#license)
+## 📖 About the Project
+
+Repo-lyzer helps developers understand the structure, activity, and overall health of a GitHub repository.
+
+It collects repository information and presents it in a simple terminal interface with analytics, visual summaries, repository exploration, and export options.
+
+The application is designed to make repository analysis faster and easier directly from the command line.
 
 ---
 
-## Features
-- **Deep Analytics** – Repository health, maturity scores, and bus factor.
-- **Contribution Friendliness** – Assess how easy it is to contribute to a repository using weighted metrics (`--contribute` flag).
-- **Interactive TUI** – Fully navigable keyboard-driven menu system.
-- **Visual Data** – Language breakdown bars and horizontal commit graphs.
-- **File Explorer** – Browse repository structures directly in the dashboard.
-- **Multi-Format Export** – Save reports as JSON, Markdown, CSV, or HTML.
+## ✨ Features
+
+- **Deep Analytics** – Analyze repository health, maturity, activity, and other metrics.
+- **Contribution Analysis** – Evaluate repository contribution-related metrics using the `--contribute` option.
+- **Interactive TUI** – Navigate repository information using a keyboard-driven terminal interface.
+- **Visual Data** – View language distributions, commit activity, and other repository statistics.
+- **File Explorer** – Explore repository structures directly inside the dashboard.
+- **Multi-Format Export** – Export analysis results in JSON, Markdown, CSV, or HTML formats.
+- **GitHub Integration** – Fetch repository information directly through the GitHub API.
+- **Scheduled Analysis** – Support for automated or repeated repository analysis through daemon mode.
 
 ---
 
-## Quick Start
+## 🚀 Quick Start
 
 ### Prerequisites
-- **Go 1.21+** (for `go install`) or **Docker** (for containerized usage)
-- A [GitHub Personal Access Token](https://github.com/settings/tokens) (required for API calls)
 
-### Installation
+Before using Repo-lyzer, make sure you have:
+
+- **Go 1.21+**
+- **Docker** (optional)
+- A **GitHub Personal Access Token** for GitHub API access
+
+---
+
+## 📦 Installation
+
+Install Repo-lyzer using Go:
+
 ```bash
 go install github.com/agnivo988/Repo-lyzer@latest
 ```
 
 Verify the installation:
+
 ```bash
 repo-lyzer version
 ```
 
-### Basic Usage
+---
+
+## ▶️ Basic Usage
+
+### Quick Repository Summary
+
+Get a short summary of a repository:
+
 ```bash
-# Get a 5-line quick summary
 repo-lyzer summary golang/go
+```
 
-# Run full interactive analysis
+### Full Repository Analysis
+
+Run an interactive analysis:
+
+```bash
 repo-lyzer analyze microsoft/vscode
+```
 
-# Run analysis with contribution scoring enabled
+### Contribution Analysis
+
+Run repository analysis with contribution-related metrics:
+
+```bash
 repo-lyzer analyze microsoft/vscode --contribute
 ```
 
-### Docker Usage
+---
 
-You can run `repo-lyzer` using Docker without installing Go. The Docker image uses a non-root user and is optimized for production.
+## 🐳 Docker Usage
+
+Repo-lyzer can also be run using Docker without installing Go locally.
+
+### Build the Docker Image
 
 ```bash
-# Build the image
 docker build -t repo-lyzer .
+```
 
-# Run the CLI interactively
+### Run Repo-lyzer
+
+```bash
 docker run -it --rm repo-lyzer
 ```
 
-### Docker Compose (Daemon Mode)
+---
 
-For continuous monitoring and scheduling, you can run the daemon mode using `docker-compose`:
+## ⚙️ Docker Compose
+
+For daemon-based execution and scheduled analysis:
 
 ```bash
-# Start the daemon
 docker compose up -d
+```
 
-# View logs
+View logs:
+
+```bash
 docker compose logs -f
 ```
 
-#### Environment Variables
-You can configure `repo-lyzer` using environment variables. These will override file-based settings:
-- `REPO_LYZER_GITHUB_TOKEN`: Your GitHub Personal Access Token
-- `REPO_LYZER_INTERVAL`: Scheduler polling interval (e.g., `30s`, `5m`, `1h`)
-- `REPO_LYZER_LOG_LEVEL`: Logging level (`debug`, `info`, `warn`, `error`)
-- `REPO_LYZER_CONFIG_PATH`: Override the config file path (defaults to `/app/data/settings.json` in the container)
+Stop the service:
 
-The `docker-compose.yml` mounts a local `./data` directory to persist settings and reports.
-
----
-
-## Architecture Overview
-
-```
-┌────────────────────────────────────────────┐
-│               main.go                      │
-└────────────────────────────────────────────┘
-                    │
-                    ▼
-┌────────────────────────────────────────────┐
-│                 cmd/                       │
-└────────────────────────────────────────────┘
-                    │
-                    ▼
-┌────────────────────────────────────────────┐
-│             internal/ui/                   │
-└────────────────────────────────────────────┘
-          │           │           │
-          ▼           ▼           ▼
-┌──────────────┐ ┌──────────────┐ ┌──────────────┐
-│   github     │ │   analyzer   │ │   output     │
-└──────────────┘ └──────────────┘ └──────────────┘
-```
-
----
-
-## Documentation
-
-### For Contributors
-- [ARCHITECTURE.md](docs/ARCHITECTURE.md) – Complete architecture guide  
-- [ANALYZER_INTEGRATION.md](docs/ANALYZER_INTEGRATION.md) – Adding new analyzers  
-- [IMPLEMENTATION_DETAILS.md](docs/IMPLEMENTATION_DETAILS.md) – Technical deep dive
-- [PROJECT STRUCTURE.md](docs/PROJECT_STRUCTURE.md) - Project Structure and Workflow
-
-### Reference
-- [DOCUMENTATION_INDEX.md](docs/DOCUMENTATION_INDEX.md) – Master index  
-- [QUICK_REFERENCE.md](docs/QUICK_REFERENCE.md) – Quick usage guide  
-- [CHANGE_LOG.md](docs/CHANGE_LOG.md) – Version history  
-
----
-
-## Contributing
-
-We welcome contributions from the community! Here's how to get started:
-
-1. **Fork** the repository
-2. **Clone** your fork:
-   ```bash
-   git clone https://github.com/your-username/Repo-lyzer.git
-   ```
-3. **Create a feature branch**:
-   ```bash
-   git checkout -b feat/your-feature-name
-   ```
-4. **Make your changes** and ensure tests pass:
-   ```bash
-   go test ./...
-   ```
-5. **Commit** with a clear message:
-   ```bash
-   git commit -m "feat: add your feature"
-   ```
-6. **Push** and open a Pull Request
-
-### Development Setup
 ```bash
-# Install dependencies
+docker compose down
+```
+
+---
+
+## 🔐 Environment Variables
+
+Repo-lyzer can be configured using environment variables.
+
+| Variable | Description |
+|---|---|
+| `REPO_LYZER_GITHUB_TOKEN` | GitHub Personal Access Token |
+| `REPO_LYZER_INTERVAL` | Scheduler interval such as `30s`, `5m`, or `1h` |
+| `REPO_LYZER_LOG_LEVEL` | Logging level: `debug`, `info`, `warn`, or `error` |
+| `REPO_LYZER_CONFIG_PATH` | Custom configuration file path |
+
+Example:
+
+```bash
+export REPO_LYZER_GITHUB_TOKEN="your-github-token"
+```
+
+For Docker Compose, configuration and generated reports can be stored through the local `./data` directory.
+
+---
+
+## 🏗️ Architecture Overview
+
+```text
+┌────────────────────────────────────────────┐
+│                 main.go                    │
+└────────────────────────────────────────────┘
+                     │
+                     ▼
+┌────────────────────────────────────────────┐
+│                  cmd/                      │
+└────────────────────────────────────────────┘
+                     │
+                     ▼
+┌────────────────────────────────────────────┐
+│               internal/ui/                 │
+└────────────────────────────────────────────┘
+          │              │              │
+          ▼              ▼              ▼
+┌──────────────┐  ┌──────────────┐  ┌──────────────┐
+│    github    │  │   analyzer   │  │    output    │
+└──────────────┘  └──────────────┘  └──────────────┘
+```
+
+### Main Components
+
+**GitHub Layer**  
+Communicates with GitHub APIs and retrieves repository information.
+
+**Analyzer Layer**  
+Processes repository data and calculates the required metrics.
+
+**UI Layer**  
+Displays repository insights through the terminal-based interface.
+
+**Output Layer**  
+Generates reports in supported formats such as JSON, Markdown, CSV, and HTML.
+
+---
+
+## 📁 Project Structure
+
+```text
+Repo-lyzer/
+│
+├── cmd/
+├── internal/
+│   ├── ui/
+│   ├── github/
+│   ├── analyzer/
+│   └── output/
+│
+├── docs/
+├── data/
+├── main.go
+├── go.mod
+├── go.sum
+├── Dockerfile
+├── docker-compose.yml
+└── README.md
+```
+
+---
+
+## 🧪 Development Setup
+
+Download project dependencies:
+
+```bash
 go mod download
+```
 
-# Run tests
+Run tests:
+
+```bash
 go test ./...
+```
 
-# Build from source
+Build the application:
+
+```bash
 go build -o repo-lyzer .
 ```
 
-### Code Style
-- Run `go fmt ./...` before committing
-- Follow standard Go conventions
-- Add tests for new functionality
+Run formatting:
+
+```bash
+go fmt ./...
+```
 
 ---
 
-## Maintainers & Contributors
+## 📚 Documentation
 
-### Project Maintainer
-- [@agnivo988](https://github.com/agnivo988)
+Detailed project documentation is available in the `docs/` directory.
 
-### Contributors
-<a href="https://github.com/Aamod007"><img src="https://github.com/Aamod007.png" width="50" height="50" alt="Aamod007" title="Contributor"></a> <a href="https://github.com/Aditya8369"><img src="https://github.com/Aditya8369.png" width="50" height="50" alt="Aditya8369" title="Contributor"></a> <a href="https://github.com/agnivo988"><img src="https://github.com/agnivo988.png" width="50" height="50" alt="agnivo988" title="Project Maintainer"></a> <a href="https://github.com/Gupta-02"><img src="https://github.com/Gupta-02.png" width="50" height="50" alt="Gupta-02" title="Contributor"></a> <a href="https://github.com/GauravKarakoti"><img src="https://github.com/GauravKarakoti.png" width="50" height="50" alt="GauravKarakoti" title="Contributor"></a> <a href="https://github.com/Sappymukherjee214"><img src="https://github.com/Sappymukherjee214.png" width="50" height="50" alt="Sappymukherjee214" title="Contributor"></a> <a href="https://github.com/ItsMeArm00n"><img src="https://github.com/ItsMeArm00n.png" width="50" height="50" alt="ItsMeArm00n" title="Contributor"></a> <a href="https://github.com/MuktaRedij"><img src="https://github.com/MuktaRedij.png" width="50" height="50" alt="MuktaRedij" title="Contributor"></a> <a href="https://github.com/Kiran95021"><img src="https://github.com/Kiran95021.png" width="50" height="50" alt="Kiran95021" title="Contributor"></a> <a href="https://github.com/Shriii19"><img src="https://github.com/Shriii19.png" width="50" height="50" alt="Shriii19" title="Contributor"></a> <a href="https://github.com/KUMARI-SONALIUPADHYAY"><img src="https://github.com/KUMARI-SONALIUPADHYAY.png" width="50" height="50" alt="KUMARI-SONALIUPADHYAY" title="Contributor"></a> <a href="https://github.com/magic-peach"><img src="https://github.com/magic-peach.png" width="50" height="50" alt="magic-peach" title="Contributor"></a> <a href="https://github.com/coderabbitai"><img src="https://github.com/coderabbitai.png" width="50" height="50" alt="coderabbitai[bot]" title="coderabbitai[bot]"></a>
+### Architecture
+
+[ARCHITECTURE.md](docs/ARCHITECTURE.md)
+
+### Analyzer Integration
+
+[ANALYZER_INTEGRATION.md](docs/ANALYZER_INTEGRATION.md)
+
+### Implementation Details
+
+[IMPLEMENTATION_DETAILS.md](docs/IMPLEMENTATION_DETAILS.md)
+
+### Project Structure
+
+[PROJECT STRUCTURE.md](docs/PROJECT%20STRUCTURE.md)
+
+### Documentation Index
+
+[DOCUMENTATION_INDEX.md](docs/DOCUMENTATION_INDEX.md)
+
+### Quick Reference
+
+[QUICK_REFERENCE.md](docs/QUICK_REFERENCE.md)
+
+### Change Log
+
+[CHANGE_LOG.md](docs/CHANGE_LOG.md)
 
 ---
 
-## License
-**MIT License © 2026 Agniva Mukherjee**. See [LICENSE](LICENSE) for details.
+## 🛠️ Configuration
+
+Repo-lyzer supports configuration through environment variables and application settings.
+
+Typical configuration includes:
+
+```text
+GitHub API Token
+Analysis Interval
+Log Level
+Configuration File Path
+```
+
+Keep API tokens and other sensitive credentials outside the source code and configuration files that are committed to the repository.
+
+---
+
+## 🔍 Troubleshooting
+
+### GitHub API Errors
+
+Check that:
+
+- Your GitHub token is valid.
+- The token has the required repository access.
+- GitHub API limits have not been exceeded.
+
+### Docker Issues
+
+Check the running containers:
+
+```bash
+docker compose ps
+```
+
+View application logs:
+
+```bash
+docker compose logs -f
+```
+
+### Build Issues
+
+Download dependencies again:
+
+```bash
+go mod download
+```
+
+Then rebuild:
+
+```bash
+go build -o repo-lyzer .
+```
+
+---
+
+## 📌 Project Status
+
+Repo-lyzer is a Go-based repository analysis application designed for GitHub repository inspection, analytics, reporting, and scheduled analysis.
+
+The project includes CLI commands, an interactive terminal interface, GitHub integration, analysis modules, export functionality, and Docker-based execution.
+---
