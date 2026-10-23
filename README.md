@@ -77,16 +77,6 @@ Run an interactive analysis:
 repo-lyzer analyze microsoft/vscode
 ```
 
-### Contribution Analysis
-
-Run repository analysis with contribution-related metrics:
-
-```bash
-repo-lyzer analyze microsoft/vscode --contribute
-```
-
----
-
 ## 🐳 Docker Usage
 
 Repo-lyzer can also be run using Docker without installing Go locally.
