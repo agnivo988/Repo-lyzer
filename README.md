@@ -8,7 +8,7 @@
 
 ---
 
-## 📖 About the Project
+## About the Project
 
 Repo-lyzer helps developers understand the structure, activity, and overall health of a GitHub repository.
 
@@ -18,7 +18,7 @@ The application is designed to make repository analysis faster and easier direct
 
 ---
 
-## ✨ Features
+## Features
 
 - **Deep Analytics** – Analyze repository health, maturity, activity, and other metrics.
 - **Contribution Analysis** – Evaluate repository contribution-related metrics using the `--contribute` option.
@@ -31,7 +31,7 @@ The application is designed to make repository analysis faster and easier direct
 
 ---
 
-## 🚀 Quick Start
+## Quick Start
 
 ### Prerequisites
 
@@ -43,7 +43,7 @@ Before using Repo-lyzer, make sure you have:
 
 ---
 
-## 📦 Installation
+## Installation
 
 Install Repo-lyzer using Go:
 
@@ -59,7 +59,7 @@ repo-lyzer version
 
 ---
 
-## ▶️ Basic Usage
+## Basic Usage
 
 ### Quick Repository Summary
 
@@ -77,7 +77,7 @@ Run an interactive analysis:
 repo-lyzer analyze microsoft/vscode
 ```
 
-## 🐳 Docker Usage
+## Docker Usage
 
 Repo-lyzer can also be run using Docker without installing Go locally.
 
@@ -95,7 +95,7 @@ docker run -it --rm repo-lyzer
 
 ---
 
-## ⚙️ Docker Compose
+## Docker Compose
 
 For daemon-based execution and scheduled analysis:
 
@@ -117,7 +117,7 @@ docker compose down
 
 ---
 
-## 🔐 Environment Variables
+## Environment Variables
 
 Repo-lyzer can be configured using environment variables.
 
@@ -138,7 +138,7 @@ For Docker Compose, configuration and generated reports can be stored through th
 
 ---
 
-## 🏗️ Architecture Overview
+## Architecture Overview
 
 ```text
 ┌────────────────────────────────────────────┐
@@ -177,7 +177,7 @@ Generates reports in supported formats such as JSON, Markdown, CSV, and HTML.
 
 ---
 
-## 📁 Project Structure
+## Project Structure
 
 ```text
 Repo-lyzer/
@@ -201,7 +201,7 @@ Repo-lyzer/
 
 ---
 
-## 🧪 Development Setup
+## Development Setup
 
 Download project dependencies:
 
@@ -229,7 +229,7 @@ go fmt ./...
 
 ---
 
-## 📚 Documentation
+## Documentation
 
 Detailed project documentation is available in the `docs/` directory.
 
@@ -280,7 +280,7 @@ Keep API tokens and other sensitive credentials outside the source code and conf
 
 ---
 
-## 🔍 Troubleshooting
+## Troubleshooting
 
 ### GitHub API Errors
 
@@ -320,7 +320,7 @@ go build -o repo-lyzer .
 
 ---
 
-## 📌 Project Status
+## Project Status
 
 Repo-lyzer is a Go-based repository analysis application designed for GitHub repository inspection, analytics, reporting, and scheduled analysis.
 
